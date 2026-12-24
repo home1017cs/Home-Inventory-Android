@@ -1,0 +1,18 @@
+# Android / Gradle local state
+.gradle/
+local.properties
+*.iml
+.idea/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Build output
+build/
+app/build/
+dist/
+
+# OS / editor
+.DS_Store
+*.swp

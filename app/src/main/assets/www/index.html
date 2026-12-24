@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Home Inventory — a calm, local-first way to track everything in your home, kitchen, and garage.">
+  <meta name="theme-color" content="#143D31">
+  <title>Home Inventory</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/views.css">
+  <link rel="stylesheet" href="/static/css/modals.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Home Inventory">
+      <a class="brand" href="#/overview" aria-label="Home Inventory — Overview">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.8V19.5h12V9.8"/><path d="M9.8 19.5v-5.2h4.4v5.2"/></svg>
+        </span>
+        <span class="brand-name">Home <em>Inventory</em></span>
+      </a>
+      <button type="button" class="sidebar-search" data-action="open-search" aria-haspopup="dialog" aria-controls="modal">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Search inventory</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+      <nav id="sidebar-nav" class="nav" aria-label="Primary navigation"></nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-note">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg>
+          <div>
+            <strong>All in one place</strong>
+            <span>Your inventory stays local, stored privately in a SQLite database on this device.</span>
+          </div>
+        </div>
+        <p class="sidebar-version">Home Inventory · v0.1</p>
+      </div>
+    </aside>
+
+    <div class="content">
+      <header class="mobile-header">
+        <a class="brand" href="#/overview" aria-label="Home Inventory — Overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.8V19.5h12V9.8"/><path d="M9.8 19.5v-5.2h4.4v5.2"/></svg>
+          </span>
+          <span class="brand-name">Home <em>Inventory</em></span>
+        </a>
+        <div class="mobile-actions">
+          <button type="button" class="icon-btn mobile-search" data-action="open-search" aria-label="Search inventory" aria-haspopup="dialog" aria-controls="modal" title="Search inventory">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" data-action="add-item">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            Add item
+          </button>
+        </div>
+      </header>
+
+      <main id="app" tabindex="-1">
+        <div class="boot" role="status">
+          <span class="boot-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M6 9.8V19.5h12V9.8"/><path d="M9.8 19.5v-5.2h4.4v5.2"/></svg>
+          </span>
+          <p>Opening your inventory…</p>
+        </div>
+      </main>
+    </div>
+
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Primary navigation"></nav>
+  </div>
+
+  <dialog id="modal" class="modal" aria-labelledby="modal-title"></dialog>
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
