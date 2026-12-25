@@ -4,4 +4,11 @@
     <color name="brand_dark">#143D31</color>
     <color name="brand_amber">#E7A23C</color>
     <color name="ic_launcher_background">#E7A23C</color>
+
+    <color name="scanner_bg">#0E1512</color>
+    <color name="scanner_mint">#7BE0B0</color>
+    <color name="scanner_mint_dark">#0E1F19</color>
+    <color name="scanner_white">#FFFFFF</color>
+    <color name="scanner_button">#2F7D62</color>
+    <color name="scanner_button_pressed">#266852</color>
 </resources>

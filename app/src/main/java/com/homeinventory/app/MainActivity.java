@@ -52,12 +52,14 @@ public class MainActivity extends Activity {
     private static final String START_URL = "https://" + APP_HOST + "/index.html";
     private static final int REQUEST_IMPORT = 1001;
     private static final int REQUEST_EXPORT = 1002;
+    private static final int REQUEST_SCAN = 1003;
     private static final String TAG = "HomeInventory";
 
     private WebView webView;
     private InventoryApi api;
     private Bridge bridge;
     private ValueCallback<Uri[]> filePathCallback;
+    private boolean scanInFlight;
 
     private byte[] pendingExportBytes;
     private String pendingExportMime;
@@ -292,7 +294,32 @@ public class MainActivity extends Activity {
                 }
                 Toast.makeText(this, "Could not save the file.", Toast.LENGTH_SHORT).show();
             }
+        } else if (requestCode == REQUEST_SCAN) {
+            scanInFlight = false;
+            String code = resultCode == RESULT_OK && data != null
+                    ? data.getStringExtra(ScannerActivity.EXTRA_CODE) : null;
+            if (code != null && !code.isEmpty()) {
+                String format = data.getStringExtra(ScannerActivity.EXTRA_FORMAT);
+                notifyBarcodeResult(code, format == null ? "" : format);
+            } else {
+                notifyScanCancelled();
+            }
         }
+    }
+
+    private void notifyBarcodeResult(String code, String format) {
+        if (webView == null) return;
+        String script = "(function(){if(typeof window.__homeInventoryBarcodeResult==='function'){"
+                + "window.__homeInventoryBarcodeResult("
+                + JSONObject.quote(code) + "," + JSONObject.quote(format) + ");}})();";
+        webView.evaluateJavascript(script, null);
+    }
+
+    private void notifyScanCancelled() {
+        if (webView == null) return;
+        webView.evaluateJavascript(
+                "(function(){if(typeof window.__homeInventoryBarcodeCancelled==='function'){"
+                        + "window.__homeInventoryBarcodeCancelled();}})();", null);
     }
 
     @Override
@@ -362,6 +389,24 @@ public class MainActivity extends Activity {
                 Thread.currentThread().interrupt();
             }
             return copied[0];
+        }
+
+        @JavascriptInterface
+        public void scanBarcode() {
+            runOnUiThread(() -> {
+                if (scanInFlight || isFinishing()) return;
+                scanInFlight = true;
+                try {
+                    Intent intent = new Intent(MainActivity.this, ScannerActivity.class);
+                    startActivityForResult(intent, REQUEST_SCAN);
+                } catch (Exception exc) {
+                    scanInFlight = false;
+                    Log.e(TAG, "Could not start camera scanner", exc);
+                    Toast.makeText(MainActivity.this,
+                            "Could not open the camera scanner.", Toast.LENGTH_SHORT).show();
+                    notifyScanCancelled();
+                }
+            });
         }
     }
 

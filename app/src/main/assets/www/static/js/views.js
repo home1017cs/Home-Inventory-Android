@@ -83,6 +83,7 @@ export function overviewView(state) {
         <p>Start with what is in your kitchen, then work through the garage and the rest of the home. Track quantities, set minimum stock levels, and let Home Inventory tell you what needs attention.</p>
         <div class="welcome-actions">
           <button type="button" class="btn btn-light" data-action="add-item">${icon('plus')} Add your first item</button>
+          <button type="button" class="btn btn-ghost-light" data-action="scan-inventory">${icon('scan-barcode')} Scan with camera</button>
           <button type="button" class="btn btn-ghost-light" data-action="load-sample">${icon('sparkles')} Load sample inventory</button>
         </div>
       </div>
@@ -208,7 +209,8 @@ export function overviewView(state) {
         <p class="lede">Track what you own, where it lives, and what needs topping up.</p>
       </div>
       <div class="page-actions">
-        <button type="button" class="btn btn-primary hide-mobile" data-action="add-item">${icon('plus')} Add item</button>
+        <button type="button" class="btn btn-primary" data-action="scan-inventory">${icon('scan-barcode')} Scan &amp; inventory</button>
+        <button type="button" class="btn btn-ghost hide-mobile" data-action="add-item">${icon('plus')} Add item</button>
       </div>
     </header>
 
@@ -295,8 +297,11 @@ export function inventoryResultsMarkup(state, query) {
   } else if (!total) {
     body = emptyState({
       iconName: 'package', title: 'No items yet',
-      text: 'Start with one shelf, one drawer, or one corner of the garage. You can add the rest as you go.',
-      action: `<button type="button" class="btn btn-primary" data-action="add-item">${icon('plus')} Add your first item</button>`,
+      text: 'Start with one shelf, one drawer, or one corner of the garage. Add an item by hand, or scan a barcode with your phone camera.',
+      action: `<div class="empty-actions">
+        <button type="button" class="btn btn-primary" data-action="add-item">${icon('plus')} Add your first item</button>
+        <button type="button" class="btn btn-ghost" data-action="scan-inventory">${icon('scan-barcode')} Scan with camera</button>
+      </div>`,
     });
   } else {
     body = emptyState({
@@ -323,9 +328,10 @@ export function inventoryView(state, query) {
         <p class="lede">Search, filter, and keep quantities up to date across every space.</p>
       </div>
       <div class="page-actions">
+        <button type="button" class="btn btn-primary" data-action="scan-inventory">${icon('scan-barcode')} Scan &amp; inventory</button>
         <button type="button" class="btn btn-ghost" data-action="open-search" aria-haspopup="dialog" aria-controls="modal">${icon('search')} Search everything</button>
         <button type="button" class="btn btn-ghost" data-action="export-csv">${icon('download')} Export CSV</button>
-        <button type="button" class="btn btn-primary hide-mobile" data-action="add-item">${icon('plus')} Add item</button>
+        <button type="button" class="btn btn-ghost hide-mobile" data-action="add-item">${icon('plus')} Add item</button>
       </div>
     </header>
 
@@ -785,7 +791,11 @@ export function itemModalHtml(item, state, defaults = {}) {
 
           <div class="field full">
             <label for="item-barcode">Barcode <span class="optional">optional</span></label>
-            <input class="input" id="item-barcode" name="barcode" type="text" value="${text('barcode')}" placeholder="Numbers printed under the barcode" maxlength="64" autocomplete="off">
+            <div class="field-row">
+              <input class="input" id="item-barcode" name="barcode" type="text" value="${text('barcode')}" placeholder="Numbers printed under the barcode" maxlength="64" autocomplete="off">
+              <button type="button" class="btn btn-soft btn-scan-field" data-action="scan-barcode-field" aria-label="Scan barcode with camera">${icon('scan-barcode')} Scan</button>
+            </div>
+            <span class="hint">Type it in, or scan a barcode or QR code with your phone camera.</span>
           </div>
 
           <div class="field full">
@@ -861,6 +871,59 @@ export function categoryModalHtml(category) {
         <button type="submit" class="btn btn-primary">${editing ? 'Save changes' : 'Add category'}</button>
       </div>
     </form>
+  </div>`;
+}
+
+function formatBarcodeFormat(format) {
+  const labels = {
+    QR_CODE: 'QR code', DATA_MATRIX: 'Data Matrix', AZTEC: 'Aztec code',
+    CODE_128: 'Code 128', CODE_39: 'Code 39', CODE_93: 'Code 93',
+    EAN_13: 'EAN-13', EAN_8: 'EAN-8', UPC_A: 'UPC-A', UPC_E: 'UPC-E',
+    ITF: 'ITF', CODABAR: 'Codabar',
+  };
+  return labels[format] || String(format || 'Barcode').replaceAll('_', ' ');
+}
+
+export function scanResultModalHtml(code, format, matches, state) {
+  const rows = matches.map((item) => {
+    const stock = stockInfo(item);
+    return `<div class="scan-match">
+      <div class="scan-match-head">
+        <span class="cat-dot" style="--c:${categoryColor(item)}" aria-hidden="true"></span>
+        <div class="scan-match-main">
+          <strong>${esc(item.name)}</strong>
+          <span>${esc(categoryName(item))} · ${esc(placeText(item))}</span>
+        </div>
+        <button type="button" class="icon-btn" data-action="scan-edit-match" data-id="${item.id}" aria-label="Edit ${esc(item.name)}" title="Edit item">${icon('pencil')}</button>
+      </div>
+      <div class="scan-match-foot">
+        <span class="scan-match-qty">${fmtQty(item.quantity)} <small>${esc(item.unit)}</small><span class="pill ${stock.tone}">${icon(stock.icon)}${stock.label}</span></span>
+        <button type="button" class="btn btn-primary btn-sm" data-action="scan-add-stock" data-id="${item.id}" data-code="${esc(code)}" data-format="${esc(format)}">${icon('plus')} Add 1 to stock</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  const lead = matches.length === 1
+    ? 'This barcode is already in your inventory. Add one to stock when you bring another home.'
+    : 'These items share this barcode. Pick the one you want to restock.';
+
+  return `<div class="modal-panel scan-panel">
+    ${modalHead('Camera scan', matches.length === 1 ? esc(matches[0].name) : 'Already in your inventory')}
+    <div class="modal-body">
+      <div class="scan-code">
+        <span class="scan-code-icon" aria-hidden="true">${icon('scan-barcode')}</span>
+        <div>
+          <span class="scan-code-label">${esc(formatBarcodeFormat(format))}</span>
+          <strong class="scan-code-value">${esc(code)}</strong>
+        </div>
+      </div>
+      <p class="scan-lead">${lead}</p>
+      <div class="scan-matches">${rows}</div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-action="close-modal">Close</button>
+      <button type="button" class="btn btn-primary" data-action="scan-again">${icon('scan-barcode')} Scan another</button>
+    </div>
   </div>`;
 }
 

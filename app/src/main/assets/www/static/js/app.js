@@ -31,6 +31,7 @@ let editingItemId = null;
 let editingLocationId = null;
 let editingCategoryId = null;
 let pendingConfirm = null;
+let pendingScanTarget = null;
 let mutationQueue = Promise.resolve();
 
 // ------------------------------------------------------------------ utilities
@@ -153,15 +154,23 @@ function addItemDefaultsFromContext() {
   return defaults;
 }
 
-function openItemModal(item = null) {
+function openItemModal(item = null, extraDefaults = null, options = {}) {
   if (modal.open) closeModal();
   editingItemId = item ? item.id : null;
   const defaults = {
     location_id: state.locations[0]?.id ?? null,
     category_id: null,
     ...addItemDefaultsFromContext(),
+    ...(extraDefaults || {}),
   };
   openModal('drawer', views.itemModalHtml(item, state, defaults));
+  if (options.focusName) {
+    const nameInput = document.getElementById('item-name');
+    if (nameInput) {
+      nameInput.focus();
+      nameInput.select?.();
+    }
+  }
 }
 
 const INLINE_FORMS = {
@@ -492,6 +501,107 @@ function handleRoute() {
 }
 
 window.addEventListener('hashchange', handleRoute);
+
+// ------------------------------------------------------------------ camera scanning
+function normalizeScannedCode(raw) {
+  return String(raw ?? '').replace(/[\r\n]/g, ' ').trim();
+}
+
+function scanMatchesFor(code) {
+  return state.items.filter((item) => String(item.barcode || '').trim() === code);
+}
+
+function startCameraScan(target = 'lookup') {
+  const bridge = window.AndroidInventory;
+  if (!bridge || typeof bridge.scanBarcode !== 'function') {
+    toast('Camera scanning is available in the Home Inventory Android app.', 'error');
+    return;
+  }
+  pendingScanTarget = target;
+  try {
+    bridge.scanBarcode();
+  } catch {
+    pendingScanTarget = null;
+    toast('Could not open the camera scanner.', 'error');
+  }
+}
+
+function openItemFromScan(code) {
+  if (modal.open) closeModal();
+  openItemModal(null, { barcode: code }, { focusName: true });
+  toast('New barcode scanned — name the item to add it.');
+}
+
+function openScanResultModal(code, format = '') {
+  const matches = scanMatchesFor(code);
+  if (!matches.length) {
+    openItemFromScan(code);
+    return;
+  }
+  if (modal.open) closeModal();
+  openModal('center', views.scanResultModalHtml(code, format, matches, state));
+}
+
+function handleScannedInventoryCode(code, format = '') {
+  if (scanMatchesFor(code).length) {
+    openScanResultModal(code, format);
+  } else {
+    openItemFromScan(code);
+  }
+}
+
+function addStockFromScan(itemId, code, format = '') {
+  const item = findItem(itemId);
+  if (!item) return;
+  modal.querySelectorAll('[data-action="scan-add-stock"]').forEach((button) => { button.disabled = true; });
+  enqueue(async () => {
+    try {
+      const result = await api.adjustItem(itemId, 1);
+      state = result.state;
+      refreshView();
+      const matches = scanMatchesFor(code);
+      if (matches.length) {
+        openModal('center', views.scanResultModalHtml(code, format, matches, state));
+        modal.querySelector(`[data-action="scan-add-stock"][data-id="${itemId}"]`)?.focus();
+      } else {
+        closeModal();
+      }
+      const updated = findItem(itemId);
+      toast(`Added 1 ${updated ? updated.unit : item.unit} to ${updated ? updated.name : item.name}.`);
+    } catch (error) {
+      modal.querySelectorAll('[data-action="scan-add-stock"]').forEach((button) => { button.disabled = false; });
+      toast(error.message, 'error');
+    }
+  });
+}
+
+window.__homeInventoryBarcodeResult = function (rawCode, rawFormat) {
+  const target = pendingScanTarget;
+  pendingScanTarget = null;
+  if (!state) return;
+  const code = normalizeScannedCode(rawCode);
+  const format = String(rawFormat || '');
+  if (!code) return;
+  if (code.length > 64) {
+    toast('Scanned codes can be up to 64 characters.', 'error');
+    return;
+  }
+  if (target === 'field') {
+    const input = document.getElementById('item-barcode');
+    if (input) {
+      input.value = code;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+      toast('Barcode scanned.');
+      return;
+    }
+  }
+  handleScannedInventoryCode(code, format);
+};
+
+window.__homeInventoryBarcodeCancelled = function () {
+  pendingScanTarget = null;
+};
 
 // ------------------------------------------------------------------ mutations
 function adjustItem(itemId, delta, focusKey, { announce = false, bought = false } = {}) {
@@ -842,6 +952,27 @@ document.addEventListener('click', (event) => {
     case 'add-item':
       openItemModal();
       break;
+    case 'scan-inventory':
+      startCameraScan('lookup');
+      break;
+    case 'scan-barcode-field':
+      startCameraScan('field');
+      break;
+    case 'scan-again':
+      closeModal();
+      startCameraScan('lookup');
+      break;
+    case 'scan-add-stock':
+      addStockFromScan(id, trigger.dataset.code || '', trigger.dataset.format || '');
+      break;
+    case 'scan-edit-match': {
+      const item = findItem(id);
+      if (item) {
+        closeModal();
+        openItemModal(item);
+      }
+      break;
+    }
     case 'toggle-inline-location':
       toggleInlineForm('location');
       break;

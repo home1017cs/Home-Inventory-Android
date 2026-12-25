@@ -1,4 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Home Inventory</string>
+
+    <string name="scanner_title">Scan &amp; inventory</string>
+    <string name="scanner_close">Close scanner</string>
+    <string name="scanner_torch">Torch</string>
+    <string name="scanner_torch_on">Turn torch off</string>
+    <string name="scanner_torch_off">Turn torch on</string>
+    <string name="scanner_hint_title">Point at a barcode or QR code</string>
+    <string name="scanner_hint_subtitle">We\'ll find the matching item or help you add it to your inventory.</string>
+    <string name="scanner_permission_icon">Camera</string>
+    <string name="scanner_permission_title">Camera access needed</string>
+    <string name="scanner_permission_message">Allow Home Inventory to use your camera so you can scan barcodes and QR codes. Scanning happens entirely on this device.</string>
+    <string name="scanner_permission_denied_message">Camera access is off for Home Inventory. Allow it to scan barcodes and QR codes. Scanning happens entirely on this device.</string>
+    <string name="scanner_permission_blocked_message">Camera access is turned off for Home Inventory. Turn it on in Settings to scan barcodes and QR codes.</string>
+    <string name="scanner_allow_camera">Allow camera</string>
+    <string name="scanner_open_settings">Open settings</string>
+    <string name="scanner_try_again">Try again</string>
+    <string name="scanner_no_camera_title">No camera found</string>
+    <string name="scanner_no_camera_message">This device doesn\'t have a camera available for scanning. You can still add items and type barcodes by hand.</string>
+    <string name="scanner_camera_error_title">Camera unavailable</string>
+    <string name="scanner_camera_error_message">The camera could not be started. Close the scanner and try again.</string>
+    <string name="scanner_code_too_long">That code is %1$d characters long — the limit is %2$d.</string>
 </resources>

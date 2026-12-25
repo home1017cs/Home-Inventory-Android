@@ -10,4 +10,15 @@
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>
+
+    <style name="Theme.HomeInventory.Scanner" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@color/scanner_bg</item>
+        <item name="android:colorAccent">@color/scanner_mint</item>
+        <item name="android:statusBarColor">@color/scanner_bg</item>
+        <item name="android:navigationBarColor">@color/scanner_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
 </resources>

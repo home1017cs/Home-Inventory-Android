@@ -27,6 +27,7 @@ const PATHS = {
   coins: '<circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.5-.7-1.5-1.1-2.8-1.1-1.7 0-2.9.8-2.9 2 0 1.2 1.1 1.7 2.9 2 2 .3 3.1.9 3.1 2.1 0 1.3-1.3 2.1-3.1 2.1-1.4 0-2.5-.5-3.1-1.3"/><path d="M12 6.2v11.6"/>',
   database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
   'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+  'scan-barcode': '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/>',
 
   // Location icons
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',

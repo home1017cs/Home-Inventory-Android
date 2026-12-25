@@ -881,6 +881,13 @@ main#app {
   margin-bottom: 0;
 }
 
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
 /* ------------------------------------------------------------------ boot & toasts */
 .boot {
   min-height: 62vh;
